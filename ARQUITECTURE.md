@@ -32,7 +32,7 @@ flowchart LR
 | frontend/js/screens/home.js, mission.js, results.js, team.js | Mapa, práctica, resultados y demostración |
 | backend/main.py, schemas.py, scenarios.py, provider.py | HTTP, contratos, catálogo permitido y Responses API |
 | backend/requirements.txt, .env.example | Dependencias y configuración |
-| scripts/contrast-check.cjs, tests/core-tests.cjs, tests/test_backend.py | Contraste y regresiones |
+| scripts/contrast-check.cjs, tests/core-tests.cjs, tests/dom-tests.cjs, tests/test_backend.py | Contraste y regresiones |
 
 ## Estado y contrato
 
@@ -44,4 +44,4 @@ Ante proveedor no configurado, timeout, rechazo o respuesta inválida, FastAPI d
 
 ## Requisitos y límites
 
-Navegador moderno con scripts clásicos y Blob. Node para pruebas y contraste. Python 3.11+ para FastAPI, Pydantic 2, HTTPX y Uvicorn. Solo la generación en vivo necesita acceso externo y OPENAI_API_KEY y OPENAI_MODEL. Sin persistencia, autenticación, servicios oficiales ni SMS. Tres niveles de una misión y un único refuerzo de formulario. El refuerzo usa datos de catálogo y no mide autonomía real. Se priorizan tarjetas y un único documento descargable de texto. El modo estático en HTTP puede usar respaldo local ante ausencia de API. El enlace directo file:// no prueba otros navegadores por sí solo.
+Navegador moderno con scripts clásicos y Blob. Node para pruebas y contraste. Python 3.11+ para FastAPI, Pydantic 2, HTTPX y Uvicorn. Solo la generación en vivo necesita acceso externo y OPENAI_API_KEY y OPENAI_MODEL. Sin persistencia, autenticación, servicios oficiales ni SMS. Tres niveles de una misión y un único refuerzo de formulario. El refuerzo usa datos de catálogo y no mide autonomía real. Se priorizan tarjetas y un único documento descargable de texto. FastAPI marca el HTML servido para habilitar las solicitudes de variante. El archivo original y su alojamiento estático usan siempre el respaldo local. El enlace directo file:// no prueba otros navegadores por sí solo.

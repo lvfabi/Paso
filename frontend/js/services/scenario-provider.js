@@ -14,7 +14,7 @@
 
   async function variant(recommendation) {
     const fallback = { ...Paso.mission.fallback };
-    if (!["http:", "https:"].includes(location.protocol)) return fallback;
+    if (document.body.dataset.connected !== "true") return fallback;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Paso.config.clientTimeoutMs);
     try {

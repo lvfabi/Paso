@@ -1,0 +1,102 @@
+# Paso
+
+Paso es un videojuego educativo para personas mayores en Chile. Ofrece un espacio para practicar cómo encontrar un servicio, usar un código, completar y revisar datos y reconocer el resultado. La falta de espacios de práctica es la hipótesis de trabajo del proyecto.
+
+El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a demanda, repaso, un refuerzo de correo, una descarga de texto y un resumen para facilitación. La variante del Nivel 3 cambia el documento objetivo. El Portal Ciudadano de Práctica y sus certificados son ficticios.
+
+## Abrir sin conexión
+
+Descomprima la carpeta completa y abra `frontend/index.html` con un navegador moderno que admita JavaScript y Blob. Mantenga las carpetas CSS y JS junto al archivo. El recorrido usa scripts clásicos y contenido local. En este modo el refuerzo usa el catálogo revisado sin solicitudes de red.
+
+## Iniciar con el backend
+
+Desde la raíz del proyecto, con Python 3.11 o posterior:
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+En Windows PowerShell puede activar el entorno con `.venv\Scripts\Activate.ps1`. Abra `http://127.0.0.1:8000/`. FastAPI sirve la interfaz y `POST /api/variant` desde ese origen. Puede arrancar con el respaldo sin configurar el proveedor.
+
+| Variable | Configuración |
+|---|---|
+| OPENAI_API_KEY | Clave del proveedor en el entorno del proceso de Python |
+| OPENAI_MODEL | Identificador de un modelo disponible en su cuenta que admita Responses API y Structured Outputs |
+| OPENAI_TIMEOUT_SECONDS | Plazo del proveedor en segundos, ocho por defecto. Acepta un valor mayor que cero y hasta ocho, dentro del plazo del cliente de diez segundos |
+
+Configure las variables en su terminal o gestor de secretos antes de iniciar Uvicorn. `backend/.env.example` es una referencia y no se carga automáticamente. Consulte los modelos y sus capacidades en el catálogo oficial. [Modelos de OpenAI](https://developers.openai.com/api/docs/models)
+
+El backend pide una combinación del catálogo con Responses API. Comprueba la estructura y coherencia local con Pydantic. El servidor entrega el respaldo ante falta de configuración, error, rechazo o plazo agotado. El cliente recurre al mismo respaldo ante interrupción de red o respuesta fuera del catálogo. El resumen identifica el origen de cada intento. [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
+
+## Probar y demostrar
+
+```sh
+node --test tests/core-tests.cjs
+python -m unittest discover -s tests -p 'test_*.py'
+node scripts/contrast-check.cjs
+# Prueba opcional de interfaz en DOM simulado, sin dependencias de ejecución del frontend
+npm install --prefix /tmp/paso-qa --cache /tmp/paso-qa/cache jsdom@31.0.1
+NODE_PATH=/tmp/paso-qa/node_modules node --test tests/dom-tests.cjs
+```
+
+Node 20 o posterior para el motor y el contraste. Use Node 24 para la prueba opcional con jsdom. Las pruebas Python usan las dependencias del backend. Vea el registro de ejecución en [ACCESIBILIDAD.md](ACCESIBILIDAD.md) y el guion en [demo-script.md](demo-script.md).
+
+Use el enlace **Modo equipo** al pie o agregue `#equipo` a la dirección. Puede saltar a un nivel o cargar un desempeño ficticio para mostrar la recomendación. La sesión de demostración tiene intentos propios y una etiqueta en pantalla y en el resumen. Puede volver a la sesión previa o iniciar una limpia con confirmación. En la sesión normal, **Empezar de nuevo** borra el progreso con confirmación y mantiene los ajustes. Recargar borra progreso y ajustes de la pestaña.
+
+Para alojamiento estático puede publicar únicamente `frontend/` en un servidor HTTP de archivos o un host de páginas estáticas. El catálogo revisado funciona igual en ese alojamiento. La variante conectada requiere un proceso FastAPI y credenciales del lado servidor. La entrega es para ejecución local.
+
+## Arquitectura y archivos
+
+HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se cargan en orden bajo `Paso`. El motor no usa el DOM. La sesión, los ajustes y los intentos viven en memoria. [Arquitectura](ARQUITECTURE.md) · [Plan](PLAN.md)
+
+| Ruta | Responsabilidad | Módulos con los que se relaciona | Cuándo necesitaríamos modificarlo |
+|---|---|---|---|
+| ARQUITECTURE.md | Diseño y contrato | Frontend y backend | Cambia la arquitectura |
+| PLAN.md | Fases y prioridades | Entrega | Cambia el alcance |
+| README.md | Instalación y mapa de archivos | Todos | Cambia la operación |
+| DECLARACION.md | Alcance y evidencia | Producto y pruebas | Cambia lo comprobado |
+| ACCESIBILIDAD.md | Registro de evaluación | Interfaz y pruebas | Se ejecuta otra comprobación |
+| demo-script.md | Secuencia de presentación | Modo equipo y resumen | Cambia la demo |
+| .gitignore | Excluir secretos, entorno y caché | Git y Python | Aparece un nuevo archivo temporal |
+| frontend/index.html | Landmarks, ajustes y carga | CSS y scripts | Añade un módulo de entrada |
+| frontend/styles/tokens.css | Colores y alto contraste | Script de contraste | Cambia la paleta |
+| frontend/styles/base.css | Tipografía, foco, impresión y reflujo | Todas las pantallas | Cambia un comportamiento global |
+| frontend/styles/components.css | Tarjetas, progreso y campos | Componentes UI | Cambia un patrón visual |
+| frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
+| frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
+| frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
+| frontend/js/core/state.js | Intentos y evaluación de acciones | Contenido y métricas | Se agrega un tipo de interacción |
+| frontend/js/core/metrics.js | Estructura e historial de intentos | Estado, resumen, adaptación | Cambia un evento |
+| frontend/js/core/adaptation.js | Selección del repaso y motivo | Métricas y resultados | Cambia el umbral |
+| frontend/js/services/scenario-provider.js | Solicitud y respaldo local | Configuración, catálogo y backend | Cambia la ruta o contrato |
+| frontend/js/services/summary.js | Agregados y texto copiable | Métricas y resultados | Cambia un indicador |
+| frontend/js/ui/components.js | Controles y panel de ayuda | Pantallas y contenido | Cambia un componente compartido |
+| frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
+| frontend/js/screens/home.js | Presentación y mapa | Controlador | Cambia el inicio |
+| frontend/js/screens/mission.js | Seis pasos y refuerzo | Motor, contenido y componentes | Se agrega un control de práctica |
+| frontend/js/screens/results.js | Recomendación, cierre y resumen | Adaptación y proveedor | Cambian acciones posteriores al nivel |
+| frontend/js/screens/team.js | Navegación y datos de demo | Motor y controlador | Cambia el caso de muestra |
+| backend/main.py | API y servicio estático | FastAPI, contratos y escenarios | Cambia una ruta |
+| backend/schemas.py | Contrato estricto y combinaciones | Escenarios y proveedor | Se aprueba una combinación |
+| backend/scenarios.py | Origen, validación y respaldo | Contrato y proveedor | Cambia el respaldo |
+| backend/provider.py | Petición Responses y plazo | Configuración y contrato | Cambia el proveedor |
+| backend/requirements.txt | Dependencias de Python | FastAPI y pruebas | Se actualizan versiones |
+| backend/.env.example | Referencia de variables | Uvicorn y proveedor | Cambia una variable |
+| scripts/contrast-check.cjs | Contraste de pares de uso | Paleta CSS | Cambia una combinación |
+| tests/core-tests.cjs | Regresiones del motor | Motor y contenido | Cambia una regla |
+| tests/dom-tests.cjs | Recorrido y respaldo en DOM simulado | Interfaz y servicios | Cambia el flujo principal |
+| tests/test_backend.py | Contrato, servicio y respaldo | FastAPI y escenarios | Cambia el contrato |
+| .git/, .venv/, __pycache__/ | Metadatos y archivos generados | Git y Python | Los mantiene cada herramienta |
+
+- Para cambiar una instrucción, edite `prompt` o `help` del paso en `mission.js`.
+- Para agregar un perfil, añádalo a `profiles` con datos ficticios y dominio reservado `example.com`. Selecciónelo en `levels`. Si se ofrece en el refuerzo, actualice ambos catálogos.
+- Para cambiar el umbral de tres pistas más intentos incorrectos, edite `adaptation.js` y compruebe sus pruebas.
+- Para agregar una plantilla de ejercicio, actualice contratos y catálogo de backend, validador de frontend, caso de respaldo y representación. Pruebe combinaciones válidas e inválidas.
+- Para incorporar un trámite que requiera arrastrar, elegir fecha u otra interacción nueva, amplíe el motor y la pantalla, defina una alternativa por teclado y pruebe errores, foco y repetición.
+
+## Límites
+
+El contenido cubre una misión y un refuerzo. No se reproduce un trámite chileno verificado. No se evalúa la rapidez. La recomendación usa una regla provisional y un intento por paso. La generación en vivo, la evaluación integral de accesibilidad y la transferencia a plataformas reales están pendientes. [Declaración](DECLARACION.md)

@@ -7,7 +7,7 @@
   function enter(session, index, preserve = false) {
     session.index = index;
     const step = current(session);
-    const obstacle = step.usesChallenge ? session.scenario.challenge : undefined;
+    const obstacle = !preserve && step.usesChallenge ? session.scenario.challenge : undefined;
     session.active = Paso.metrics.attempt(session, step, session.scenario, obstacle);
     session.hiddenHelp = false;
     session.screen = "mission";
@@ -30,21 +30,28 @@
   function submit(session, value) {
     const step = current(session);
     const errors = {};
+    let explicitError = false;
     if (step.kind === "fields") {
       for (const field of step.fields) {
         const written = value[field].trim();
         if (written === session.scenario.expected[field]) continue;
         const baseline = session.scenario.challenge;
-        if (!step.usesChallenge || baseline?.field !== field ||
-            written !== baseline.corrupt(session.scenario.expected[field])) session.active.incorrect += 1;
+        if (!session.active.obstacle || baseline?.field !== field ||
+            written !== baseline.corrupt(session.scenario.expected[field])) explicitError = true;
         errors[field] = written ? "Revise este dato con la información de práctica." : "Complete este campo con el dato de práctica.";
       }
     } else if (value !== (session.scenario.selections?.[step.id] ?? step.expected)) {
       if (session.level !== 1) session.active.incorrect += 1;
       errors.choice = "Intente otra opción. Puede revisar la indicación o pedir ayuda.";
     }
+    if (explicitError) session.active.incorrect += 1;
+    if (session.active.incorrect && !session.active.practicedSkills.includes("resolver_errores")) {
+      session.active.practicedSkills.push("resolver_errores");
+    }
     if (Object.keys(errors).length) return errors;
-    if (step.kind === "fields") Object.assign(session.values, session.scenario.expected);
+    if (step.kind === "fields") {
+      for (const field of step.fields) session.values[field] = session.scenario.expected[field];
+    }
     if (session.active.obstacle || session.active.incorrect) session.active.corrections += 1;
     session.active.completed = true;
     return {};

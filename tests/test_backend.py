@@ -23,6 +23,7 @@ class VariantTests(unittest.TestCase):
 
     def test_served_frontend(self):
         self.assertIn('lang="es-CL"', self.client.get("/").text)
+        self.assertIn('data-connected="true"', self.client.get("/index.html").text)
         self.assertEqual(self.client.get("/js/main.js").status_code, 200)
 
     def test_no_configuration(self):

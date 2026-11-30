@@ -3,7 +3,7 @@
     const entry = {
       number: session.attempts.length + 1, level: session.level, step: step.id, title: step.title,
       skill: step.skill, obstacle: obstacle?.label ?? null, incorrect: 0, corrections: 0,
-      hints: [], aids: [], completed: false, origin: scenario.origin
+      hints: [], aids: [], practicedSkills: obstacle ? ["resolver_errores"] : [], completed: false, origin: scenario.origin
     };
     session.attempts.push(entry);
     return entry;

@@ -60,7 +60,7 @@ Paso.renderHelp = (root, session, step, targets) => {
     button("Intentarlo sin indicaciones", () => {
       session.active.aids.push("ocultar indicaciones");
       session.hiddenHelp = true;
-      if (session.level === 1) root.querySelector("#indicacion")?.classList.remove("kicker");
+      root.querySelector("#indicacion")?.setAttribute("hidden", "");
       show("Puede seguir con la actividad.");
       panel.hidden = true;
       toggle.setAttribute("aria-expanded", "false");

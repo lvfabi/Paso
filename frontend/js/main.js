@@ -8,13 +8,10 @@
     root.replaceChildren();
     root.className = "stack";
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
-    const screens = { home: Paso.home, mission: Paso.practice, end: Paso.results ?? showEnd, team: Paso.team };
+    const screens = { home: Paso.home, mission: Paso.practice, end: Paso.results,
+      team: Paso.team, summary: Paso.showSummary };
     screens[session.screen](root, context());
     if (focus) Paso.access.focusTitle(root);
-  }
-
-  function showEnd(container) {
-    container.append(Paso.ui.el("h1", "Práctica completada"), Paso.ui.button("Empezar de nuevo", reset));
   }
 
   function start(level, exercise) {
@@ -24,7 +21,10 @@
 
   function advance() {
     const step = Paso.state.current(session);
-    if (session.returnTo !== null) {
+    if (session.reviewing) {
+      session.reviewing = false;
+      Paso.state.enter(session, session.index + 1);
+    } else if (session.returnTo !== null) {
       const screen = session.returnTo;
       session.returnTo = null;
       session.screen = screen;
@@ -43,6 +43,7 @@
     if (!window.confirm("¿Quiere empezar de nuevo? Se borrará el progreso de esta práctica.")) return;
     session = Paso.state.create(session.demo);
     if (!session.demo) normal = session;
+    else session.screen = "team";
     render();
   }
 
@@ -50,7 +51,11 @@
     return { session, start, advance, reset, repeat: () => { Paso.state.repeat(session); render(); },
       correct: () => {
         const index = session.scenario.steps.findIndex(step => step.id === "formulario");
-        if (index >= 0) { Paso.state.enter(session, index, true); render(); }
+        if (index >= 0) {
+          session.reviewing = true;
+          Paso.state.enter(session, index, true);
+          render();
+        }
       },
       revisit: id => {
         session.scenario = Paso.mission.setup(session.level);
@@ -59,10 +64,34 @@
         Paso.state.enter(session, index);
         render();
       },
+      summary: () => { session.screen = "summary"; render(); },
+      back: () => { session.screen = "end"; render(); },
+      leaveTeam: clean => {
+        if (clean && !window.confirm("¿Quiere abrir una sesión limpia? Se borrará el progreso de la sesión normal.")) return;
+        if (clean) normal = Paso.state.create();
+        location.hash = "";
+        session = normal;
+        render();
+      },
       render
     };
   }
 
+  function route() {
+    if (location.hash === "#equipo") {
+      session = Paso.state.create(true);
+      session.screen = "team";
+      render();
+    } else if (session.demo && location.hash !== "#contenido") {
+      session = normal;
+      render();
+    }
+  }
+
+  document.querySelector('footer a[href="#equipo"]').addEventListener("click", event => {
+    if (location.hash === "#equipo") { event.preventDefault(); route(); }
+  });
+  window.addEventListener("hashchange", route);
   render(false);
-  Paso.controller = { render };
+  if (location.hash === "#equipo") route();
 })();

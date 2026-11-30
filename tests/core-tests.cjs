@@ -55,3 +55,19 @@ test("Los intentos de demostración viven en otra sesión", () => {
   assert.equal(demo.attempts.length, 2);
   assert.equal(normal.attempts.length, 0);
 });
+test("Los tres niveles y el refuerzo usan las mismas reglas", () => {
+  const session = state.create();
+  for (const [level, exercise] of [[1], [2], [3], [2, mission.fallback]]) {
+    const scenario = mission.setup(level, exercise);
+    state.start(session, level, scenario);
+    scenario.steps.forEach((step, index) => {
+      if (index) state.enter(session, index);
+      const answer = step.kind === "fields" ? scenario.expected : scenario.selections?.[step.id] ?? step.expected;
+      assert.equal(Object.keys(state.submit(session, answer)).length, 0, step.id);
+    });
+  }
+  assert.equal(session.attempts.length, 19);
+  assert.ok(session.attempts.every(entry => entry.completed));
+  assert.equal(session.attempts.filter(entry => entry.obstacle).length, 2);
+  assert.equal(session.attempts.at(-1).origin, "reviewed_fallback");
+});

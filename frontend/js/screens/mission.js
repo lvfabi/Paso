@@ -98,7 +98,6 @@
     for (let n = 1; n <= count; n++) progress.append(el("span", "", n <= number ? "done" : ""));
     root.append(el("p", count === 1 ? "Refuerzo de formulario" : `Nivel ${session.level} · ${Paso.mission.levels[session.level - 1].title} · Paso ${number} de 6`, "kicker"),
       progress, el("h1", step.title), el("p", step.prompt));
-    root.lastElementChild.id = "indicacion";
     if (session.level === 3) root.lastElementChild.classList.add("muted");
     const finish = value => {
       const errors = Paso.state.submit(session, value);
@@ -111,7 +110,12 @@
     if (step.kind === "fields") fields(root, session, step, finish, targets);
     if (step.kind === "choice") choices(root, session, step, finish, targets);
     if (step.kind === "review") review(root, session, context, finish, targets);
-    if (session.level === 1) targets.forEach(node => node.classList.add("guided"));
+    if (session.level === 1) {
+      const guidance = el("p", step.help[2][2], "kicker");
+      guidance.id = "indicacion";
+      root.append(guidance);
+      targets.forEach(node => node.classList.add("guided"));
+    }
     Paso.renderHelp?.(root, session, step, targets);
     root.append(button("Repetir este paso", context.repeat), button("Empezar de nuevo", context.reset));
   }
