@@ -2,6 +2,8 @@
 
 ## Implementado
 
+- Portal ficticio con buscador local, catálogo y etapas de solicitud. Las dos tarjetas próximas son informativas.
+
 - Misión ficticia con seis acciones y tres niveles. El último cambia el documento objetivo. Un formulario precargado presenta un obstáculo en el Nivel 2.
 - Verificación mediante un código visible en la misma pantalla, sin SMS, autenticación ni plataforma oficial. El documento se construye localmente con un rótulo de práctica y un número ficticio.
 - Ayudas escritas previamente que incluyen explicación, ejemplo y tres niveles de pista. Los ajustes de tamaño y contraste viven en la pestaña.
@@ -15,7 +17,7 @@ Solo el refuerzo de formulario puede usar IA. El proveedor puede proponer una de
 
 ## Evidencia y pendientes
 
-Pasaron seis pruebas del motor, tres de DOM simulado, seis del backend y 32 pares de contraste. El modo local, el contenido de la descarga, los cambios de foco, el resumen y la separación del modo equipo se ejercitaron mediante simulación DOM. Las pruebas del backend usan dobles para las respuestas del proveedor y verifican el respaldo real sin configuración.
+Pasaron seis pruebas del motor, cuatro de DOM simulado, seis del backend y 44 pares de contraste. El modo local, el contenido de la descarga, los cambios de foco, el resumen y la separación del modo equipo se ejercitaron mediante simulación DOM. Las pruebas del backend usan dobles para las respuestas del proveedor y verifican el respaldo real sin configuración.
 
 Generación en vivo pendiente por falta de clave y modelo. Queda pendiente comprobar el navegador real, incluida la apertura directa, tamaños de pantalla, zoom, teclado completo, descarga y lector de pantalla. Consulte el registro de métodos y resultados en [ACCESIBILIDAD.md](ACCESIBILIDAD.md).
 

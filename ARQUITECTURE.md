@@ -23,13 +23,13 @@ flowchart LR
 | README.md, DECLARACION.md, ACCESIBILIDAD.md, demo-script.md | Uso, alcance, comprobaciones y demo |
 | .gitignore | Exclusiones locales |
 | frontend/index.html | Landmarks, ajustes y orden de carga |
-| frontend/styles/tokens.css, base.css, components.css | Paleta, tipografía y componentes |
+| frontend/styles/tokens.css, base.css, components.css, portal.css | Paleta, tipografía y componentes |
 | frontend/js/config.js, main.js | Configuración y composición |
 | frontend/js/data/mission.js | Perfiles, niveles, acciones, ayudas y catálogo de refuerzo |
 | frontend/js/core/state.js, metrics.js, adaptation.js | Navegación, validación de acciones, intentos y recomendación sin DOM |
 | frontend/js/services/scenario-provider.js, summary.js | Respaldo, variante y resumen |
 | frontend/js/ui/components.js, accessibility.js | Controles, foco y preferencias |
-| frontend/js/screens/home.js, mission.js, results.js, team.js | Mapa, práctica, resultados y demostración |
+| frontend/js/screens/home.js, mission.js, results.js, team.js | Catálogo, práctica, resultados y demostración |
 | backend/main.py, schemas.py, scenarios.py, provider.py | HTTP, contratos, catálogo permitido y Responses API |
 | backend/requirements.txt, .env.example | Dependencias y configuración |
 | scripts/contrast-check.cjs, tests/core-tests.cjs, tests/dom-tests.cjs, tests/test_backend.py | Contraste y regresiones |
@@ -44,4 +44,4 @@ Ante proveedor no configurado, timeout, rechazo o respuesta inválida, FastAPI d
 
 ## Requisitos y límites
 
-Navegador moderno con scripts clásicos y Blob. Node para pruebas y contraste. Python 3.11+ para FastAPI, Pydantic 2, HTTPX y Uvicorn. Solo la generación en vivo necesita acceso externo y OPENAI_API_KEY y OPENAI_MODEL. Sin persistencia, autenticación, servicios oficiales ni SMS. Tres niveles de una misión y un único refuerzo de formulario. El refuerzo usa datos de catálogo y no mide autonomía real. Se priorizan tarjetas y un único documento descargable de texto. FastAPI marca el HTML servido para habilitar las solicitudes de variante. El archivo original y su alojamiento estático usan siempre el respaldo local. El enlace directo file:// no prueba otros navegadores por sí solo.
+Navegador moderno con scripts clásicos y Blob. Node para pruebas y contraste. Python 3.11+ para FastAPI, Pydantic 2, HTTPX y Uvicorn. Solo la generación en vivo necesita acceso externo y OPENAI_API_KEY y OPENAI_MODEL. Sin persistencia, autenticación, servicios oficiales ni SMS. Tres niveles de una misión y un único refuerzo de formulario. El refuerzo usa datos de catálogo y no mide autonomía real. El catálogo usa tarjetas y un buscador local. El portal ofrece un único documento descargable de texto. FastAPI marca el HTML servido para habilitar las solicitudes de variante. El archivo original y su alojamiento estático usan siempre el respaldo local. El enlace directo file:// no prueba otros navegadores por sí solo.

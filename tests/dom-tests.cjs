@@ -16,7 +16,7 @@ function setup() {
     window.eval(fs.readFileSync(path.join(frontend, script.getAttribute("src")), "utf8"));
   });
   const click = label => {
-    const control = [...window.document.querySelectorAll("button")].find(button => button.textContent === label);
+    const control = [...window.document.querySelectorAll("button")].find(button => (button.getAttribute("aria-label") ?? button.textContent) === label || button.textContent === label);
     assert.ok(control, label);
     control.focus();
     control.click();
@@ -37,7 +37,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
     window.URL.revokeObjectURL = () => {};
     window.HTMLAnchorElement.prototype.click = function () { downloadLabel = this.download; };
     click("A+");
-    click("Comenzar la misión");
+    click("Iniciar trámite");
     assert.equal(window.document.activeElement.tagName, "H1");
     for (const level of [1, 2, 3]) {
       click("Certificados");
@@ -99,7 +99,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
 test("Modo equipo muestra datos ficticios y puede volver a la práctica normal", () => {
   const { dom, window, click, title } = setup();
   try {
-    click("Comenzar la misión");
+    click("Iniciar trámite");
     window.location.hash = "equipo";
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Cargar desempeño ficticio y ver recomendación");
@@ -107,7 +107,7 @@ test("Modo equipo muestra datos ficticios y puede volver a la práctica normal",
     assert.match(window.document.querySelector("textarea").value, /^Datos de demostración/);
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Volver a la sesión normal");
-    assert.equal(title(), "Encuentre el servicio");
+    assert.equal(title(), "Servicios en línea");
     assert.doesNotMatch(window.document.querySelector("main").textContent, /Datos de demostración/);
   } finally {
     dom.window.close();
@@ -128,6 +128,37 @@ test("Modo conectado: el cliente descarta una variante inválida y tolera un fal
     assert.equal((await scenarioProvider.variant(recommendation)).origin, "reviewed_fallback");
     window.fetch = async () => { throw new Error("Sin conexión"); };
     assert.equal((await scenarioProvider.variant(recommendation)).origin, "reviewed_fallback");
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("El catálogo filtra y permite retomar un paso con el dato ingresado", () => {
+  const { dom, window, click, fill, title } = setup();
+  const { document } = window;
+  try {
+    const search = document.getElementById("buscar-tramite");
+    search.value = "certificádos";
+    click("Buscar");
+    assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 1);
+    assert.equal(document.querySelector(".search-status").textContent, "1 trámite encontrado");
+    search.value = "sin coincidencia";
+    click("Buscar");
+    assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 0);
+    click("Ver todos");
+    assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 3);
+
+    click("Iniciar trámite");
+    click("Certificados");
+    assert.equal(document.querySelector('[aria-current="step"]').textContent, "2Verificación");
+    fill("codigo", "4261");
+    click("Catálogo de trámites");
+    assert.equal(document.activeElement.id, "catalogo");
+    click("Retomar mi práctica");
+    assert.equal(title(), "Verificación de ingreso");
+    assert.equal(document.querySelector('[name="codigo"]').value, "4261");
+    click("Verificar código");
+    assert.equal(title(), "Seleccione un certificado");
   } finally {
     dom.window.close();
   }

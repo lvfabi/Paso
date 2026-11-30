@@ -1,12 +1,17 @@
 (() => {
   const root = document.getElementById("contenido");
   Paso.access.connect();
+  const homeControl = document.getElementById("portal-home");
+  document.getElementById("portal-catalog").addEventListener("click", () => goHome(true));
+  homeControl.addEventListener("click", () => goHome());
   let normal = Paso.state.create();
   let session = normal;
 
   function render(focus = true) {
     root.replaceChildren();
-    root.className = "stack";
+    root.className = "stack screen-" + session.screen;
+    if (session.screen === "home") homeControl.setAttribute("aria-current", "page");
+    else homeControl.removeAttribute("aria-current");
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
     const screens = { home: Paso.home, mission: Paso.practice, end: Paso.results,
       team: Paso.team, summary: Paso.showSummary };
@@ -14,7 +19,31 @@
     if (focus) Paso.access.focusTitle(root);
   }
 
+  function goHome(catalog = false) {
+    if (session.screen !== "home") {
+      session.pausedScreen = session.screen;
+      const form = root.querySelector(".task-form");
+      session.pausedFields = form ? new FormData(form) : null;
+    }
+    session.screen = "home";
+    render(!catalog);
+    if (catalog) document.getElementById("catalogo").focus();
+  }
+
+  function resume() {
+    session.screen = session.pausedScreen;
+    session.pausedScreen = null;
+    render();
+    if (session.pausedFields) {
+      for (const [name, value] of session.pausedFields) {
+        root.querySelector(".task-form").elements.namedItem(name).value = value;
+      }
+      session.pausedFields = null;
+    }
+  }
+
   function start(level, exercise) {
+    session.pausedScreen = null;
     Paso.state.start(session, level, Paso.mission.setup(level, exercise));
     render();
   }
@@ -48,7 +77,7 @@
   }
 
   function context() {
-    return { session, start, advance, reset, repeat: () => { Paso.state.repeat(session); render(); },
+    return { session, start, advance, reset, resume, repeat: () => { Paso.state.repeat(session); render(); },
       correct: () => {
         const index = session.scenario.steps.findIndex(step => step.id === "formulario");
         if (index >= 0) {

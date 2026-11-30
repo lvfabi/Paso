@@ -8,13 +8,9 @@
 .stack { display: grid; gap: .75rem; min-width: 0; }
 .compact { gap: .45rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; padding: .85rem; }
-.hero { background: var(--soft); border-color: transparent; padding: 1rem; }
 .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .kicker { color: var(--accent); font-weight: 750; font-size: .85rem; }
 .muted { color: var(--muted); }
-.progress { display: flex; gap: .24rem; }
-.progress span { flex: 1; height: .28rem; border-radius: .3rem; background: var(--line); }
-.progress span.done { background: var(--accent); height: .42rem; }
 .guided { outline: 2px dashed var(--accent); outline-offset: 2px; }
 .error { color: var(--error); background: var(--error-bg); padding: .4rem; border-radius: .4rem; }
 .error:empty { display: none; }

@@ -1,7 +1,7 @@
 (() => {
   function create(demo = false) {
     return { demo, level: 1, index: 0, attempts: [], values: {}, scenario: null, screen: "home",
-      recommendation: null, level3: "Pendiente", hiddenHelp: false, returnTo: null };
+      pausedScreen: null, recommendation: null, level3: "Pendiente", hiddenHelp: false, returnTo: null };
   }
 
   function enter(session, index, preserve = false) {

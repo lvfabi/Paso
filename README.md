@@ -6,7 +6,7 @@ El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a 
 
 ## Abrir sin conexión
 
-Descomprima la carpeta completa y abra `frontend/index.html` con un navegador moderno que admita JavaScript y Blob. Mantenga las carpetas CSS y JS junto al archivo. El recorrido usa scripts clásicos y contenido local. En este modo el refuerzo usa el catálogo revisado sin solicitudes de red.
+Descomprima la carpeta completa y abra `frontend/index.html` con un navegador moderno que admita JavaScript y Blob. Mantenga las carpetas CSS y JS junto al archivo. En el catálogo, elija **Iniciar trámite** en Certificados. Puede volver al catálogo con la navegación superior y elegir **Retomar mi práctica**. El recorrido usa scripts clásicos y contenido local. En este modo el refuerzo usa el catálogo revisado sin solicitudes de red.
 
 ## Iniciar con el backend
 
@@ -64,7 +64,8 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/index.html | Landmarks, ajustes y carga | CSS y scripts | Añade un módulo de entrada |
 | frontend/styles/tokens.css | Colores y alto contraste | Script de contraste | Cambia la paleta |
 | frontend/styles/base.css | Tipografía, foco, impresión y reflujo | Todas las pantallas | Cambia un comportamiento global |
-| frontend/styles/components.css | Tarjetas, progreso y campos | Componentes UI | Cambia un patrón visual |
+| frontend/styles/components.css | Tarjetas, botones y campos | Componentes UI | Cambia un patrón visual |
+| frontend/styles/portal.css | Portada, catálogo y solicitud por etapas | HTML y pantallas | Cambia la presentación del portal |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
@@ -75,7 +76,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/services/summary.js | Agregados y texto copiable | Métricas y resultados | Cambia un indicador |
 | frontend/js/ui/components.js | Controles y panel de ayuda | Pantallas y contenido | Cambia un componente compartido |
 | frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
-| frontend/js/screens/home.js | Presentación y mapa | Controlador | Cambia el inicio |
+| frontend/js/screens/home.js | Portada, buscador y catálogo | Controlador | Cambia el inicio |
 | frontend/js/screens/mission.js | Seis pasos y refuerzo | Motor, contenido y componentes | Se agrega un control de práctica |
 | frontend/js/screens/results.js | Recomendación, cierre y resumen | Adaptación y proveedor | Cambian acciones posteriores al nivel |
 | frontend/js/screens/team.js | Navegación y datos de demo | Motor y controlador | Cambia el caso de muestra |
