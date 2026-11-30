@@ -1,0 +1,57 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+const sandbox = {};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+for (const file of ["config", "data/mission", "core/metrics", "core/state", "core/adaptation", "ui/accessibility"]) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../frontend/js", file + ".js"), "utf8"), sandbox);
+}
+const { mission, state, adaptation, access } = sandbox.Paso;
+
+function formSession(demo = false) {
+  const session = state.create(demo);
+  state.start(session, 2, mission.setup(2));
+  state.enter(session, 3);
+  return session;
+}
+test("El obstáculo precargado queda separado del error y de la corrección", () => {
+  const session = formSession();
+  const expected = session.scenario.expected;
+  const prefilling = { ...expected, correo: session.values.correo };
+  assert.ok(state.submit(session, prefilling).correo);
+  assert.equal(session.active.incorrect, 0);
+  assert.ok(session.active.obstacle);
+  assert.equal(session.active.corrections, 0);
+  state.submit(session, expected);
+  assert.equal(session.active.corrections, 1);
+});
+test("Repetir crea un intento y conserva la preferencia de acceso", () => {
+  const session = formSession();
+  const old = session.active;
+  access.preferences.size = 2;
+  state.repeat(session);
+  assert.equal(session.active.number, old.number + 1);
+  assert.equal(access.preferences.size, 2);
+});
+test("La recomendación usa el último intento del paso", () => {
+  const session = formSession();
+  session.active.incorrect = 3;
+  assert.equal(adaptation.recommend(session.attempts.slice(1)).step, "formulario");
+  state.repeat(session);
+  state.submit(session, session.scenario.expected);
+  assert.equal(adaptation.recommend(session.attempts.slice(1)).step, null);
+});
+test("Una explicación no cuenta como error", () => {
+  const session = formSession();
+  session.active.aids.push("explicación");
+  assert.equal(session.active.incorrect, 0);
+});
+test("Los intentos de demostración viven en otra sesión", () => {
+  const demo = formSession(true);
+  const normal = state.create();
+  assert.equal(demo.attempts.length, 2);
+  assert.equal(normal.attempts.length, 0);
+});

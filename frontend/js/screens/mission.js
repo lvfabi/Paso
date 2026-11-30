@@ -42,6 +42,7 @@
       event.preventDefault();
       const values = Object.fromEntries(new FormData(form));
       const errors = finish(values);
+      if (!Object.keys(errors).length) return;
       let first;
       for (const input of targets) {
         const error = errors[input.name];
@@ -97,6 +98,8 @@
     for (let n = 1; n <= count; n++) progress.append(el("span", "", n <= number ? "done" : ""));
     root.append(el("p", count === 1 ? "Refuerzo de formulario" : `Nivel ${session.level} · ${Paso.mission.levels[session.level - 1].title} · Paso ${number} de 6`, "kicker"),
       progress, el("h1", step.title), el("p", step.prompt));
+    root.lastElementChild.id = "indicacion";
+    if (session.level === 3) root.lastElementChild.classList.add("muted");
     const finish = value => {
       const errors = Paso.state.submit(session, value);
       if (!Object.keys(errors).length) context.advance();

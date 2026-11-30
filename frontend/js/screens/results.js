@@ -1,0 +1,31 @@
+(() => {
+  const { el, button, box } = Paso.ui;
+  function results(root, context) {
+    const { session } = context;
+    const recommendation = session.recommendation;
+    if (session.level === 1) {
+      root.append(el("h1", "Terminó el nivel Conocer"), el("p", "Encontró el servicio y reconoció la confirmación en esta práctica."),
+        button("Continuar al Nivel 2", () => context.start(2), "primary"));
+    } else if (session.level === 2) {
+      root.append(el("h1", "Su siguiente actividad"), box(el("h2", "Recomendación orientativa"),
+        el("p", recommendation?.reason ?? "Puede continuar al Nivel 3."),
+        el("p", "Esta sugerencia se basa en los intentos de esta práctica.")));
+      const status = el("p");
+      status.setAttribute("role", "status");
+      if (recommendation?.step) root.append(button("Practicar la actividad sugerida", async control => {
+        if (control.getAttribute("aria-disabled") === "true") return;
+        if (recommendation.skill !== "completar_formulario") return context.revisit(recommendation.step);
+        control.setAttribute("aria-disabled", "true");
+        status.textContent = "Preparando el ejercicio de práctica…";
+        const exercise = await Paso.scenarioProvider.variant(recommendation);
+        if (control.isConnected) context.start(2, exercise);
+      }, "primary"), status);
+      root.append(button("Continuar al Nivel 3", () => context.start(3)));
+    } else {
+      root.append(el("h1", "Terminó el nivel Aplicar"), el("p", "Eligió un documento distinto y reconoció el resultado en esta práctica."));
+    }
+    root.append(button("Repetir este nivel", () => context.start(session.level)), button("Empezar de nuevo", context.reset));
+    if (Paso.summary) root.append(button("Ver resumen de la sesión", context.summary));
+  }
+  Paso.results = results;
+})();

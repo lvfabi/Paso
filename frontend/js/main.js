@@ -28,6 +28,7 @@
       const screen = session.returnTo;
       session.returnTo = null;
       session.screen = screen;
+      session.recommendation = Paso.adaptation.recommend(session.attempts);
     } else if (session.index + 1 < session.scenario.steps.length) {
       Paso.state.enter(session, session.index + 1);
     } else {
@@ -50,6 +51,13 @@
       correct: () => {
         const index = session.scenario.steps.findIndex(step => step.id === "formulario");
         if (index >= 0) { Paso.state.enter(session, index, true); render(); }
+      },
+      revisit: id => {
+        session.scenario = Paso.mission.setup(session.level);
+        const index = session.scenario.steps.findIndex(step => step.id === id);
+        session.returnTo = "end";
+        Paso.state.enter(session, index);
+        render();
       },
       render
     };
